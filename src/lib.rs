@@ -59,6 +59,7 @@ pub fn get_cache_path() -> Option<PathBuf> {
     return Some(path);
 }
 
+// TODO: Return custom error instead of unwrapping
 pub fn create_config_dir(path: &PathBuf) -> Result<(), std::io::Error> {
     let p = path.parent().unwrap();
     fs::create_dir_all(p)?;
@@ -92,7 +93,7 @@ pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigWr
 
 pub fn flushed_print(str: &str) {
     print!("{}", str);
-    std::io::stdout().flush().unwrap();
+    let _ = std::io::stdout().flush();
 }
 
 pub fn read_line_as_string() -> Result<String, io::Error> {
@@ -135,6 +136,7 @@ pub fn query_game(ip: &str) -> Result<Option<CurrentGame>, ureq::Error> {
     if page.contains("KLIC: Not in-game!") {
         current_game = None;
     } else {
+        // Safe to use unwrap here because this won't run if we don't have the page
         let (mut trimmed_page, _) = page.split_once("</H2>").unwrap();
         (_, trimmed_page) = trimmed_page.split_once("<h2>").unwrap();
 

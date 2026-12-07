@@ -18,7 +18,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         die("ERROR: Failed to get config file path");
     };
 
-    let path_str: &str = config_file_path.to_str().unwrap();
+    // Convert file path to string slice
+    let path_str: &str = config_file_path
+        .to_str()
+        .expect("Failed to convert file path to string");
+
     println!("INFO: Config path: {}", path_str);
 
     /* Try to read from config file to a string.
