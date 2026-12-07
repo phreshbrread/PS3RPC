@@ -1,3 +1,4 @@
+use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::*;
@@ -115,7 +116,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let current_game = match query_game(&user_config.ps3_ip) {
             Ok(game) => game,
             Err(err) => {
-                todo!("{:#?}", err);
+                todo!("Handle error: {:#?}", err);
             }
         };
 
@@ -139,7 +140,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
             // Update Discord status
             let new_status = activity::Activity::new()
-                .status_display_type(activity::StatusDisplayType::Details)
+                .status_display_type(StatusDisplayType::Details)
                 .state(&current_game.id)
                 .details(&current_game.name)
                 .assets(assets);
