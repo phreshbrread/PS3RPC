@@ -2,7 +2,7 @@ use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::*;
-use std::{error::Error, thread, time::Duration};
+use std::{error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
 /* TODO: Input listener thread
  * Listen for a specified key, which, when activated, will allow the user to stop connection
@@ -54,23 +54,25 @@ fn main() -> Result<(), Box<dyn Error>> {
                     die(format!("ERROR: Failed to create new config file: {err}").as_str());
                 }
 
-                // Get PS3 IP as trimmed, boxed str
-                // TODO: Verify that string is a valid IP
-                let mut ip: Box<str>;
+                // Get PS3 IP from user
+                let ip: Ipv4Addr;
                 loop {
                     flushed_print("Please enter PS3 IP: ");
-                    ip = Box::from(read_line_as_string()?.trim());
-
-                    // Shortest possible IP is 7 characters long
-                    if ip.len() >= 7 {
-                        break;
-                    }
-                    println!("\nPlease enter a valid IP address.");
+                    match Ipv4Addr::from_str(read_line_as_string()?.trim()) {
+                        Ok(new_ip) => {
+                            ip = new_ip;
+                            dbg!(&ip);
+                            break;
+                        }
+                        Err(err) => {
+                            println!("Invalid IP: {err}")
+                        }
+                    };
                 }
 
                 // Create new settings struct with user-specified IP
                 let user_config =
-                    UserConfig::new(&ip, Duration::from_secs(10), Duration::from_secs(20));
+                    UserConfig::new(ip, Duration::from_secs(10), Duration::from_secs(20));
 
                 // Write config to file
                 if let Err(err) = save_user_config(&user_config, &config_file_path) {

@@ -3,7 +3,9 @@ use serde::{Deserialize, Serialize};
 use std::{
     fmt, fs,
     io::{self, Write},
+    net::Ipv4Addr,
     path::PathBuf,
+    str::FromStr,
     time::Duration,
 };
 
@@ -17,15 +19,15 @@ pub struct Args {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct UserConfig {
-    pub ps3_ip: Box<str>,
+    pub ps3_ip: Ipv4Addr,
     pub sleep_duration: Duration,
     pub reconnect_delay: Duration,
 }
 
 impl UserConfig {
-    pub fn new(ps3_ip: &str, sleep_duration: Duration, reconnect_delay: Duration) -> Self {
+    pub fn new(ps3_ip: Ipv4Addr, sleep_duration: Duration, reconnect_delay: Duration) -> Self {
         return UserConfig {
-            ps3_ip: ps3_ip.into(),
+            ps3_ip: ps3_ip,
             sleep_duration,
             reconnect_delay,
         };
@@ -103,7 +105,9 @@ pub fn read_line_as_string() -> Result<String, io::Error> {
     Ok(input)
 }
 
-pub fn establish_connection(ip: &str) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
+pub fn establish_connection(
+    ip: &Ipv4Addr,
+) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
     let url = format!(
         "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
         ip
@@ -115,13 +119,13 @@ pub fn establish_connection(ip: &str) -> Result<ureq::http::Response<ureq::Body>
 }
 
 // TODO: Replace query_game() with this new version that uses cpursx.ps3
-pub fn query_game_cpursx(ip: &str) -> Result<Option<CurrentGame>, ureq::Error> {
+pub fn query_game_cpursx(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
     let url = format!("http://{}/cpursx.ps3", ip);
     todo!("Finish query_game_cpursx()");
     Ok(Some(CurrentGame::new("test", "test")))
 }
 
-pub fn query_game(ip: &str) -> Result<Option<CurrentGame>, ureq::Error> {
+pub fn query_game(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
     let url = format!("http://{}/klic.ps3", ip);
 
     // Get the raw klic page from the PS3
