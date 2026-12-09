@@ -5,7 +5,6 @@ use std::{
     io::{self, Write},
     net::Ipv4Addr,
     path::PathBuf,
-    str::FromStr,
     time::Duration,
 };
 
@@ -14,7 +13,11 @@ use std::{
 pub struct Args {
     /// Set new PS3 IP address to use
     #[arg(short, long)]
-    pub new_ip: Option<Box<str>>,
+    pub new_ip: Option<Ipv4Addr>,
+
+    /// Reset config file
+    #[arg(short, long)]
+    pub delete_config: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug)]

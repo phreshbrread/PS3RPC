@@ -2,14 +2,12 @@ use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::*;
-use std::{error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use std::{fs, error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
-/* TODO: Input listener thread
- * Listen for a specified key, which, when activated, will allow the user to stop connection
- * attempt and enter a new IP. */
-
+// TODO: Allow changing IP without restarting
 /* TODO: Allow for changing IP without touching config file
  * Do this with a --new-ip flag or something */
+// TODO: PS3 auto-discovery
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
@@ -17,6 +15,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let Some(config_file_path) = get_config_path() else {
         die("ERROR: Failed to get config file path");
     };
+
+    // Delete config file if requested
+    if args.delete_config {
+        let _ = fs::remove_file(&config_file_path);
+    }
 
     // Convert file path to string slice
     let path_str: &str = config_file_path
