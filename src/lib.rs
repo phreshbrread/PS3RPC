@@ -32,11 +32,11 @@ pub struct UserConfig {
 
 impl UserConfig {
     pub fn new(ps3_ip: Ipv4Addr, sleep_duration: Duration, reconnect_delay: Duration) -> Self {
-        return UserConfig {
+        UserConfig {
             ps3_ip: ps3_ip,
             sleep_duration,
             reconnect_delay,
-        };
+        }
     }
 }
 
@@ -48,23 +48,23 @@ pub struct CurrentGame {
 
 impl CurrentGame {
     pub fn new(id: &str, name: &str) -> Self {
-        return CurrentGame {
+        CurrentGame {
             id: id.to_string(),
             name: name.to_string(),
-        };
+        }
     }
 }
 
 pub fn get_config_path() -> Option<PathBuf> {
     let path = dirs::config_dir()?.join("ps3rpc").join("settings.toml");
 
-    return Some(path);
+   Some(path)
 }
 
 pub fn get_cache_path() -> Option<PathBuf> {
     let path = dirs::cache_dir()?.join("ps3rpc");
 
-    return Some(path);
+    Some(path)
 }
 
 // TODO: Return custom error instead of unwrapping
@@ -121,14 +121,13 @@ pub fn establish_connection(
 
     let response = ureq::get(url).call()?;
 
-    return Ok(response);
+    Ok(response)
 }
 
 // TODO: Replace query_game() with this new version that uses cpursx.ps3
 pub fn query_game_cpursx(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
     let url = format!("http://{}/cpursx.ps3", ip);
     todo!("Finish query_game_cpursx()");
-    Ok(Some(CurrentGame::new("test", "test")))
 }
 
 pub fn query_game(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
