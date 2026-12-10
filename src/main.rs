@@ -1,8 +1,8 @@
 use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
-use ps3rpc::*;
-use std::{fs, error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use ps3rpc::{connection::*, *};
+use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
 // TODO: Allow changing IP without restarting
 /* TODO: Allow for changing IP without touching config file
@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let _ = fs::remove_file(&config_file_path);
     }
 
-    // Convert file path to string slice
+    // Convert file path to string slice for future usage
     let path_str: &str = config_file_path
         .to_str()
         .expect("Failed to convert file path to string");
@@ -42,10 +42,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                 println!("WARNING: A valid config file could not be loaded");
 
                 match err {
-                    ConfigReadError::TomlDeError(err) => {
-                        // Print serde's TOML deserialize error
-                        println!("{err}");
-                    }
+                    // Print serde's TOML deserialize error
+                    ConfigReadError::TomlDeError(err) => println!("{err}"),
 
                     // Ignore as a fatal IO error will be handled later
                     ConfigReadError::IoError(_) => (),
@@ -59,18 +57,23 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 // Get PS3 IP from user
                 let ip: Ipv4Addr;
-                loop {
-                    flushed_print("Please enter PS3 IP: ");
-                    match Ipv4Addr::from_str(read_line_as_string()?.trim()) {
-                        Ok(new_ip) => {
-                            ip = new_ip;
-                            dbg!(&ip);
-                            break;
-                        }
-                        Err(err) => {
-                            println!("Invalid IP: {err}")
-                        }
-                    };
+                match args.new_ip {
+                    Some(new_ip) => {
+                        ip = new_ip;
+                    }
+                    None => loop {
+                        flushed_print("Please enter PS3 IP: ");
+                        match Ipv4Addr::from_str(read_line_as_string()?.trim()) {
+                            Ok(new_ip) => {
+                                ip = new_ip;
+                                dbg!(&ip);
+                                break;
+                            }
+                            Err(err) => {
+                                println!("Invalid IP: {err}")
+                            }
+                        };
+                    },
                 }
 
                 // Create new settings struct with user-specified IP
