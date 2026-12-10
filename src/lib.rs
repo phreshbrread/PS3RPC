@@ -58,7 +58,7 @@ impl CurrentGame {
 pub fn get_config_path() -> Option<PathBuf> {
     let path = dirs::config_dir()?.join("ps3rpc").join("settings.toml");
 
-   Some(path)
+    Some(path)
 }
 
 pub fn get_cache_path() -> Option<PathBuf> {
