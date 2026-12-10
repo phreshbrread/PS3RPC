@@ -1,6 +1,7 @@
 pub mod connection;
 pub mod error;
 use clap::Parser;
+use error::*;
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -9,7 +10,6 @@ use std::{
     path::PathBuf,
     time::Duration,
 };
-use error::*;
 
 #[derive(Parser, Debug)]
 #[command(version)]
@@ -137,14 +137,12 @@ pub fn query_game(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
     // Get the raw klic page from the PS3
     let page: String = match ureq::get(url).call() {
         Ok(response) => response.into_body().read_to_string()?,
-        Err(err) => todo!("{err}\nHandle ureq::get(ip).call() failure"),
+        Err(err) => todo!("{err}\nHandle ureq::get(url).call() failure"),
     };
-
-    let current_game: Option<CurrentGame>;
 
     // Parse the page, returning either Some or None
     if page.contains("KLIC: Not in-game!") {
-        current_game = None;
+        Ok(None)
     } else {
         // Safe to use unwrap here because this won't run if we don't have the page
         let (mut trimmed_page, _) = page.split_once("</H2>").unwrap();
@@ -152,13 +150,11 @@ pub fn query_game(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
 
         if trimmed_page.len() > 1 {
             let (id, game) = trimmed_page.split_at(10);
-            current_game = Some(CurrentGame::new(id.trim_end(), game));
+            Ok(Some(CurrentGame::new(id.trim_end(), game)))
         } else {
-            current_game = None;
+            Ok(None)
         }
     }
-
-    return Ok(current_game);
 }
 
 pub fn any_key_continue() {

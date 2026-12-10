@@ -1,13 +1,12 @@
 use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
-use ps3rpc::{connection::*, *};
+use ps3rpc::{connection::*, error::*, *};
 use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
 // TODO: Allow changing IP without restarting
-/* TODO: Allow for changing IP without touching config file
- * Do this with a --new-ip flag or something */
 // TODO: PS3 auto-discovery
+// TODO: Apply --new-ip value on startup, writing to config
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
