@@ -86,3 +86,10 @@ impl From<ureq::Error> for ConnectionError {
         ConnectionError::Ureq(value)
     }
 }
+impl std::fmt::Display for ConnectionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ConnectionError::Ureq(err) => write!(f, "{err}"),
+        }
+    }
+}

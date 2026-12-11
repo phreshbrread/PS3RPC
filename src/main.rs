@@ -104,10 +104,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 new_conn
             }
             Err(err) => {
-                println!(
-                    "Failed to connect to PS3 @ {}: {}",
-                    user_config.ps3_ip, err
-                );
+                println!("Failed to connect to PS3 @ {}: {}", user_config.ps3_ip, err);
 
                 // Wait for a while and then end the main loop early to try again
                 thread::sleep(user_config.reconnect_delay);
