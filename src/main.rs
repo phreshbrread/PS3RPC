@@ -110,16 +110,13 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         };
 
-        if let Some(conn) = conn {
-            // Unwrap the Result<> from query_game() into an Option<CurrentGame>
-            let current_game = match conn.query_game() {
-                Ok(game) => game,
-                Err(err) => {
-                    todo!("Handle error: {:#?}", err);
-                }
+        if let Some(mut conn) = conn {
+            // TODO: Handle connection error
+            if let Err(err) = conn.set_game() {
+                todo!("Handle error: {:#?}", err);
             };
-            // The following only runs if current_game is Some()
-            if let Some(current_game) = current_game {
+
+            if let Some(current_game) = conn.game {
                 // Output to terminal
                 println!(
                     "Current Game: {} [{}]",
@@ -152,34 +149,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             // Delay before restarting
             thread::sleep(user_config.sleep_duration);
         } else {
-            // Wait for a while and then end the main loop early to try again
+            // Sleep before reconnecting
             thread::sleep(user_config.reconnect_delay);
         }
     }
-
-    //let mut connected_to_ps3 = false;
-    //loop {
-    //    // TODO: Consolidate connection attempts
-    //    // Send connection message to PS3 if we haven't already
-    //    if !connected_to_ps3 {
-    //        match establish_connection(&user_config.ps3_ip) {
-    //            Ok(_) => {
-    //                println!("Connected to PS3 ({})", user_config.ps3_ip);
-    //                connected_to_ps3 = true;
-    //            }
-    //            Err(err) => {
-    //                println!(
-    //                    "Failed to connect to PS3 ({}): {}",
-    //                    user_config.ps3_ip,
-    //                    err.into_io()
-    //                );
-
-    //                // Wait for a while and then end the main loop early to try again
-    //                thread::sleep(user_config.reconnect_delay);
-    //                continue;
-    //            }
-    //        }
-    //    }
-
-    //}
 }
