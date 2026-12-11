@@ -67,9 +67,10 @@ pub fn get_cache_path() -> Option<PathBuf> {
     Some(path)
 }
 
-// TODO: Return custom error instead of unwrapping
 pub fn create_config_dir(path: &PathBuf) -> Result<(), std::io::Error> {
-    let p = path.parent().unwrap();
+    let p = path
+        .parent()
+        .expect("Failed to find path parent directories");
     fs::create_dir_all(p)?;
 
     Ok(())

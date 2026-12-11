@@ -97,34 +97,26 @@ fn main() -> Result<(), Box<dyn Error>> {
         .as_str());
     }
 
-    let mut connected_to_ps3 = false;
     loop {
-        // TODO: Consolidate connection attempts
-        // Send connection message to PS3 if we haven't already
-        if !connected_to_ps3 {
-            println!("Attempting to connect to PS3 ({})", user_config.ps3_ip);
-
-            match establish_connection(&user_config.ps3_ip) {
-                Ok(_) => {
-                    println!("Connected to PS3 ({})", user_config.ps3_ip);
-                    connected_to_ps3 = true;
-                }
-                Err(err) => {
-                    println!(
-                        "Failed to connect to PS3 ({}): {}",
-                        user_config.ps3_ip,
-                        err.into_io()
-                    );
-
-                    // Wait for a while and then end the main loop early to try again
-                    thread::sleep(user_config.reconnect_delay);
-                    continue;
-                }
+        let conn: Connection = match Connection::new(&user_config.ps3_ip) {
+            Ok(new_conn) => {
+                println!("Connected to PS3 @ {}", new_conn.ip);
+                new_conn
             }
-        }
+            Err(err) => {
+                println!(
+                    "Failed to connect to PS3 @ {}: {}",
+                    user_config.ps3_ip, err
+                );
+
+                // Wait for a while and then end the main loop early to try again
+                thread::sleep(user_config.reconnect_delay);
+                continue;
+            }
+        };
 
         // Unwrap the Result<> from query_game() into an Option<CurrentGame>
-        let current_game = match query_game(&user_config.ps3_ip) {
+        let current_game = match conn.query_game() {
             Ok(game) => game,
             Err(err) => {
                 todo!("Handle error: {:#?}", err);
@@ -162,7 +154,34 @@ fn main() -> Result<(), Box<dyn Error>> {
             client.clear_activity()?;
         }
 
+        panic!();
         // Delay before restarting
         thread::sleep(user_config.sleep_duration);
     }
+
+    //let mut connected_to_ps3 = false;
+    //loop {
+    //    // TODO: Consolidate connection attempts
+    //    // Send connection message to PS3 if we haven't already
+    //    if !connected_to_ps3 {
+    //        match establish_connection(&user_config.ps3_ip) {
+    //            Ok(_) => {
+    //                println!("Connected to PS3 ({})", user_config.ps3_ip);
+    //                connected_to_ps3 = true;
+    //            }
+    //            Err(err) => {
+    //                println!(
+    //                    "Failed to connect to PS3 ({}): {}",
+    //                    user_config.ps3_ip,
+    //                    err.into_io()
+    //                );
+
+    //                // Wait for a while and then end the main loop early to try again
+    //                thread::sleep(user_config.reconnect_delay);
+    //                continue;
+    //            }
+    //        }
+    //    }
+
+    //}
 }
