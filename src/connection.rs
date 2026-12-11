@@ -1,6 +1,7 @@
 use crate::CurrentGame;
 use std::net::Ipv4Addr;
 
+#[derive(Debug)]
 pub struct Connection {
     pub ip: Ipv4Addr,
     pub game: Option<CurrentGame>,
@@ -72,6 +73,32 @@ impl Connection {
                 return Ok(Some(CurrentGame::new(id.trim_end(), game)));
             } else {
                 return Ok(None);
+            }
+        }
+    }
+    pub fn set_game(&mut self) -> Result<(), ConnectionError> {
+        // Get the raw klic page from the PS3
+        let page: String = match ureq::get(&self.query_url).call() {
+            Ok(response) => response.into_body().read_to_string()?,
+            Err(err) => todo!("{err}\nHandle ureq::get(url).call() failure"),
+        };
+
+        // Parse the page, returning either Some or None
+        if page.contains("KLIC: Not in-game!") {
+            self.game = None;
+            Ok(())
+        } else {
+            // Safe to use unwrap here because this won't run if we don't have the page
+            let (mut trimmed_page, _) = page.split_once("</H2>").unwrap();
+            (_, trimmed_page) = trimmed_page.split_once("<h2>").unwrap();
+
+            if trimmed_page.len() > 1 {
+                let (id, game) = trimmed_page.split_at(10);
+                self.game = Some(CurrentGame::new(id.trim_end(), game));
+                Ok(())
+            } else {
+                self.game = None;
+                Ok(())
             }
         }
     }

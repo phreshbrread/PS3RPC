@@ -98,62 +98,63 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     loop {
-        let conn: Connection = match Connection::new(&user_config.ps3_ip) {
+        let conn: Option<Connection> = match Connection::new(&user_config.ps3_ip) {
             Ok(new_conn) => {
                 println!("Connected to PS3 @ {}", new_conn.ip);
-                new_conn
+                Some(new_conn)
             }
             Err(err) => {
                 println!("Failed to connect to PS3 @ {}: {}", user_config.ps3_ip, err);
 
-                // Wait for a while and then end the main loop early to try again
-                thread::sleep(user_config.reconnect_delay);
-                continue;
+                None
             }
         };
 
-        // Unwrap the Result<> from query_game() into an Option<CurrentGame>
-        let current_game = match conn.query_game() {
-            Ok(game) => game,
-            Err(err) => {
-                todo!("Handle error: {:#?}", err);
+        if let Some(conn) = conn {
+            // Unwrap the Result<> from query_game() into an Option<CurrentGame>
+            let current_game = match conn.query_game() {
+                Ok(game) => game,
+                Err(err) => {
+                    todo!("Handle error: {:#?}", err);
+                }
+            };
+            // The following only runs if current_game is Some()
+            if let Some(current_game) = current_game {
+                // Output to terminal
+                println!(
+                    "Current Game: {} [{}]",
+                    &current_game.name, &current_game.id
+                );
+
+                // Pull image based on game ID
+                // TODO: Fallback to generic image if needed
+                let dynamic_image_url = format!(
+                    "https://raw.githubusercontent.com/aldostools/Resources/main/COV/{}.JPG",
+                    current_game.id
+                );
+
+                // Create image asset for status
+                let assets = activity::Assets::new().large_image(dynamic_image_url);
+
+                // Update Discord status
+                let new_status = activity::Activity::new()
+                    .status_display_type(StatusDisplayType::Details)
+                    .state(&current_game.id)
+                    .details(&current_game.name)
+                    .assets(assets);
+
+                client.set_activity(new_status)?;
+            } else {
+                println!("Current game: None");
+                client.clear_activity()?;
             }
-        };
 
-        // The following only runs if current_game is Some()
-        if let Some(current_game) = current_game {
-            // Output to terminal
-            println!(
-                "Current Game: {} [{}]",
-                &current_game.name, &current_game.id
-            );
-
-            // Pull image based on game ID
-            // TODO: Fallback to generic image if needed
-            let dynamic_image_url = format!(
-                "https://raw.githubusercontent.com/aldostools/Resources/main/COV/{}.JPG",
-                current_game.id
-            );
-
-            // Create image asset for status
-            let assets = activity::Assets::new().large_image(dynamic_image_url);
-
-            // Update Discord status
-            let new_status = activity::Activity::new()
-                .status_display_type(StatusDisplayType::Details)
-                .state(&current_game.id)
-                .details(&current_game.name)
-                .assets(assets);
-
-            client.set_activity(new_status)?;
+            // Delay before restarting
+            thread::sleep(user_config.sleep_duration);
         } else {
-            println!("Current game: None");
-            client.clear_activity()?;
+            // Wait for a while and then end the main loop early to try again
+            thread::sleep(user_config.reconnect_delay);
         }
-
-        panic!();
-        // Delay before restarting
-        thread::sleep(user_config.sleep_duration);
     }
 
     //let mut connected_to_ps3 = false;
