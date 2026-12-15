@@ -42,15 +42,15 @@ impl UserConfig {
 
 #[derive(Debug)]
 pub struct CurrentGame {
-    pub id: String,
-    pub name: String,
+    pub id:   Box<str>,
+    pub name: Box<str>,
 }
 
 impl CurrentGame {
     pub fn new(id: &str, name: &str) -> Self {
         CurrentGame {
-            id: id.to_string(),
-            name: name.to_string(),
+            id: Box::from(id),
+            name: Box::from(name),
         }
     }
 }

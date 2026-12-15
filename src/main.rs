@@ -119,7 +119,6 @@ fn main() -> Result<(), Box<dyn Error>> {
             };
 
             if let Some(current_game) = conn.game {
-                // Output to terminal
                 println!(
                     "INFO: Current Game: {} [{}]",
                     &current_game.name, &current_game.id
@@ -127,6 +126,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 // Pull image based on game ID
                 // TODO: Fallback to generic image if needed
+                // TODO: Scale image properly
                 let dynamic_image_url = format!(
                     "https://raw.githubusercontent.com/aldostools/Resources/main/COV/{}.JPG",
                     current_game.id
@@ -138,8 +138,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                 // Update Discord status
                 let new_status = activity::Activity::new()
                     .status_display_type(StatusDisplayType::Details)
-                    .state(&current_game.id)
-                    .details(&current_game.name)
+                    .state(&*current_game.id)
+                    .details(&*current_game.name)
                     .assets(assets);
 
                 client.set_activity(new_status)?;
