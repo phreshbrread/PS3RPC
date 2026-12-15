@@ -77,9 +77,9 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 // Create new settings struct with user-specified IP
                 let user_config =
-                    UserConfig::new(ip, Duration::from_secs(10), Duration::from_secs(20));
+                    UserConfig::new(ip, Duration::from_secs(5), Duration::from_secs(10));
 
-                // Write config to file
+                // Write config to file, dying if it fails
                 if let Err(err) = save_user_config(&user_config, &config_file_path) {
                     die(format!("ERROR: Failed to write config file: {err}").as_str());
                 }
@@ -104,8 +104,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                 Some(new_conn)
             }
             Err(err) => {
-                println!("Failed to connect to PS3 @ {}: {}", user_config.ps3_ip, err);
-
+                println!(
+                    "WARNING: Failed to connect to PS3 @ {}: {}",
+                    user_config.ps3_ip, err
+                );
                 None
             }
         };
@@ -119,7 +121,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             if let Some(current_game) = conn.game {
                 // Output to terminal
                 println!(
-                    "Current Game: {} [{}]",
+                    "INFO: Current Game: {} [{}]",
                     &current_game.name, &current_game.id
                 );
 

@@ -112,51 +112,6 @@ pub fn read_line_as_string() -> Result<String, io::Error> {
     Ok(input)
 }
 
-pub fn establish_connection(
-    ip: &Ipv4Addr,
-) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
-    let url = format!(
-        "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
-        ip
-    );
-
-    let response = ureq::get(url).call()?;
-
-    Ok(response)
-}
-
-// TODO: Replace query_game() with this new version that uses cpursx.ps3
-pub fn query_game_cpursx(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
-    let url = format!("http://{}/cpursx.ps3", ip);
-    todo!("Finish query_game_cpursx()");
-}
-
-pub fn query_game(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
-    let url = format!("http://{}/klic.ps3", ip);
-
-    // Get the raw klic page from the PS3
-    let page: String = match ureq::get(url).call() {
-        Ok(response) => response.into_body().read_to_string()?,
-        Err(err) => todo!("{err}\nHandle ureq::get(url).call() failure"),
-    };
-
-    // Parse the page, returning either Some or None
-    if page.contains("KLIC: Not in-game!") {
-        Ok(None)
-    } else {
-        // Safe to use unwrap here because this won't run if we don't have the page
-        let (mut trimmed_page, _) = page.split_once("</H2>").unwrap();
-        (_, trimmed_page) = trimmed_page.split_once("<h2>").unwrap();
-
-        if trimmed_page.len() > 1 {
-            let (id, game) = trimmed_page.split_at(10);
-            Ok(Some(CurrentGame::new(id.trim_end(), game)))
-        } else {
-            Ok(None)
-        }
-    }
-}
-
 pub fn any_key_continue() {
     flushed_print("Press enter to continue.");
     let _ = io::stdin().read_line(&mut String::new());

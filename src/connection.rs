@@ -8,38 +8,14 @@ pub struct Connection {
     pub query_url: String,
 }
 
-// pub fn establish_connection(
-//     ip: &Ipv4Addr,
-// ) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
-//     let url = format!(
-//         "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
-//         ip
-//     );
-//
-//     let response = ureq::get(url).call()?;
-//
-//     return Ok(response);
-// }
-// match establish_connection(&user_config.ps3_ip) {
-//     Ok(_) => {
-//         println!("Connected to PS3 ({})", user_config.ps3_ip);
-//         connected_to_ps3 = true;
-//     }
-//     Err(err) => {
-//         println!(
-//             "Failed to connect to PS3 ({}): {}",
-//             user_config.ps3_ip,
-//             err.into_io()
-//         );
-
-//         // Wait for a while and then end the main loop early to try again
-//         thread::sleep(user_config.reconnect_delay);
-//         continue;
-//     }
-// }
+// TODO: Replace query_game() with this new version that uses cpursx.ps3
+pub fn query_game_cpursx(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
+    let url = format!("http://{}/cpursx.ps3", ip);
+    todo!("Finish query_game_cpursx()");
+}
 
 impl Connection {
-    pub fn new(ip: &Ipv4Addr) -> Result<Connection, ConnectionError> {
+    pub fn new(ip: &Ipv4Addr) -> Result<Connection, ureq::Error> {
         let url = format!(
             "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
             ip
@@ -53,7 +29,7 @@ impl Connection {
         })
     }
 
-    pub fn query_game(&self) -> Result<Option<CurrentGame>, ConnectionError> {
+    pub fn query_game(&self) -> Result<Option<CurrentGame>, ureq::Error> {
         // Get the raw klic page from the PS3
         let page: String = match ureq::get(&self.query_url).call() {
             Ok(response) => response.into_body().read_to_string()?,
@@ -76,7 +52,7 @@ impl Connection {
             }
         }
     }
-    pub fn set_game(&mut self) -> Result<(), ConnectionError> {
+    pub fn set_game(&mut self) -> Result<(), ureq::Error> {
         // Get the raw klic page from the PS3
         let page: String = match ureq::get(&self.query_url).call() {
             Ok(response) => response.into_body().read_to_string()?,
