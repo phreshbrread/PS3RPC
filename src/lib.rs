@@ -42,7 +42,7 @@ impl UserConfig {
 
 #[derive(Debug)]
 pub struct CurrentGame {
-    pub id:   Box<str>,
+    pub id: Box<str>,
     pub name: Box<str>,
 }
 

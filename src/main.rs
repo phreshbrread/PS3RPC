@@ -10,6 +10,11 @@ use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration}
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
+    // ------------------------------------------
+    let test_ip = Ipv4Addr::new(192, 168, 20, 8);
+    query_game_cpursx(&test_ip);
+    // ------------------------------------------
+
     // Get config file path
     let Some(config_file_path) = get_config_path() else {
         die("ERROR: Failed to get config file path");
