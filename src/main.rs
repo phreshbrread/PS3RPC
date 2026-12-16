@@ -1,7 +1,10 @@
 use clap::Parser;
-use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
-use ps3rpc::*;
-use std::{error::Error, thread, time::Duration};
+use discord_rich_presence::{
+    DiscordIpc, DiscordIpcClient,
+    activity::{Activity, StatusDisplayType, Assets},
+};
+use ps3rpc::{connection::*, error::*, *};
+use std::{error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
 // http://<PS3 ID>/klic.ps3 is the main Webman info page we need
 // TODO: Use cpursc.ps3 instead
@@ -17,7 +20,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Get config file path
     let Some(config_file_path) = get_config_path() else {
-        die("ERROR: Failed to get config file path");
+        die("ERROR: Failed to get config file path".into());
     };
 
     let path_str: &str = config_file_path.to_str().unwrap();
@@ -37,10 +40,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                 println!("WARNING: A valid config file could not be loaded");
 
                 match err {
-                    ConfigReadError::TomlDeError(err) => {
-                        // Print serde's TOML deserialize error
-                        println!("{err}");
-                    }
+                    // Print serde's TOML deserialize error
+                    ConfigReadError::TomlDeError(err) => println!("{err}"),
 
                     // Ignore as a fatal IO error will be handled later
                     ConfigReadError::IoError(_) => (),
@@ -49,30 +50,36 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 // Create new folder & file
                 if let Err(err) = create_empty_config(&config_file_path) {
-                    die(format!("ERROR: Failed to create new config file: {err}").as_str());
+                    die(format!("ERROR: Failed to create new config file: {err}"));
                 }
 
-                // Get PS3 IP as trimmed, boxed str
-                // TODO: Verify that string is a valid IP
-                let mut ip: Box<str>;
-                loop {
-                    flushed_print("Please enter PS3 IP: ");
-                    ip = Box::from(read_line_as_string()?.trim());
-
-                    // Shortest possible IP is 7 characters long
-                    if ip.len() >= 7 {
-                        break;
+                // Get PS3 IP from user
+                let ip: Ipv4Addr;
+                match args.new_ip {
+                    Some(new_ip) => {
+                        ip = new_ip;
                     }
-                    println!("\nPlease enter a valid IP address.");
+                    None => loop {
+                        flushed_print("Please enter PS3 IP: ");
+                        match Ipv4Addr::from_str(read_line_as_string()?.trim()) {
+                            Ok(new_ip) => {
+                                ip = new_ip;
+                                break;
+                            }
+                            Err(err) => {
+                                println!("Invalid IP: {err}")
+                            }
+                        };
+                    },
                 }
 
                 // Create new settings struct with user-specified IP
                 let user_config =
-                    UserConfig::new(&ip, Duration::from_secs(10), Duration::from_secs(20));
+                    UserConfig::new(ip, Duration::from_secs(5), Duration::from_secs(10));
 
-                // Write config to file
+                // Write config to file, dying if it fails
                 if let Err(err) = save_user_config(&user_config, &config_file_path) {
-                    die(format!("ERROR: Failed to write config file: {err}").as_str());
+                    die(format!("ERROR: Failed to write config file: {err}"));
                 }
             }
         }
@@ -91,8 +98,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             die(format!(
                 "ERROR: Failed to connect to Discord IPC: {err}\n\
                 INFO: Please make sure Discord and/or ARRPC is running."
-            )
-            .as_str());
+            ));
         }
     }
 
@@ -111,7 +117,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     println!(
                         "Failed to connect to PS3 ({}): {}",
                         user_config.ps3_ip,
-                        err.into_io()
+                        err
                     );
 
                     // Wait for a while and then end the main loop early to try again
@@ -171,13 +177,13 @@ fn main() -> Result<(), Box<dyn Error>> {
             );
 
             // Create image asset for status
-            let assets = activity::Assets::new().large_image(dynamic_image_url);
+            let assets = Assets::new().large_image(dynamic_image_url);
 
             // Update Discord status
-            let new_status = activity::Activity::new()
-                .status_display_type(activity::StatusDisplayType::Details)
-                .state(&current_game.id)
-                .details(&current_game.name)
+            let new_status = Activity::new()
+                .status_display_type(StatusDisplayType::Details)
+                .state(&*current_game.id)
+                .details(&*current_game.name)
                 .assets(assets);
 
             client.set_activity(new_status)?;
