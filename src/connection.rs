@@ -1,6 +1,20 @@
-use crate::CurrentGame;
 use regex::Regex;
-use std::{net::Ipv4Addr};
+use std::net::Ipv4Addr;
+
+#[derive(Debug)]
+pub struct CurrentGame {
+    pub id: Box<str>,
+    pub name: Box<str>,
+}
+
+impl CurrentGame {
+    pub fn new(id: &str, name: &str) -> Self {
+        CurrentGame {
+            id: Box::from(id),
+            name: Box::from(name),
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct Connection {

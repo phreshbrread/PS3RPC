@@ -40,21 +40,6 @@ impl UserConfig {
     }
 }
 
-#[derive(Debug)]
-pub struct CurrentGame {
-    pub id: Box<str>,
-    pub name: Box<str>,
-}
-
-impl CurrentGame {
-    pub fn new(id: &str, name: &str) -> Self {
-        CurrentGame {
-            id: Box::from(id),
-            name: Box::from(name),
-        }
-    }
-}
-
 pub fn get_config_path() -> Option<PathBuf> {
     let path = dirs::config_dir()?.join("ps3rpc").join("settings.toml");
 
