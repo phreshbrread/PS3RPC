@@ -13,7 +13,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Get config file path
     let Some(config_file_path) = get_config_path() else {
-        die("ERROR: Failed to get config file path");
+        die("ERROR: Failed to get config file path".into());
     };
 
     // Delete config file if requested
@@ -24,7 +24,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Convert file path to string slice for future usage
     let path_str: &str = config_file_path
         .to_str()
-        .unwrap_or_else(|| die("Failed to convert file path to string"));
+        .unwrap_or_else(|| die("Failed to convert file path to string".into()));
 
     println!("INFO: Config path: {}", path_str);
 
@@ -52,7 +52,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 // Create new folder & file
                 if let Err(err) = create_empty_config(&config_file_path) {
-                    die(format!("ERROR: Failed to create new config file: {err}").as_str());
+                    die(format!("ERROR: Failed to create new config file: {err}"));
                 }
 
                 // Get PS3 IP from user
@@ -81,7 +81,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 // Write config to file, dying if it fails
                 if let Err(err) = save_user_config(&user_config, &config_file_path) {
-                    die(format!("ERROR: Failed to write config file: {err}").as_str());
+                    die(format!("ERROR: Failed to write config file: {err}"));
                 }
             }
         }
@@ -89,13 +89,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Create Discord IPC Client
     // TODO: Handle broken pipe
-    let mut client = DiscordIpcClient::new("1535304909019418705");
+    let mut client = DiscordIpcClient::new(DISCORD_CLIENT_ID);
     if let Err(err) = client.connect() {
         die(format!(
             "ERROR: Failed to connect to Discord IPC: {err}\n\
              INFO: Please make sure Discord and/or ARRPC is running."
-        )
-        .as_str());
+        ));
     }
 
     loop {
@@ -120,7 +119,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             if let Err(err) = conn.query_game_cpursx() {
                 match err {
                     QueryError::Ureq(ureq::Error::Io(err)) => {
-                        die(format!("{err}").as_str());
+                        die(format!("{err}"));
                     }
                     _ => todo!("Handle error: {:#?}", err),
                 }
