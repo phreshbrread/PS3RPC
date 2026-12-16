@@ -1,6 +1,8 @@
+use std::io::Read;
 use ureq::http::Response;
 
 use crate::CurrentGame;
+use regex::Regex;
 use std::{net::Ipv4Addr, process::Command};
 
 #[derive(Debug)]
@@ -18,11 +20,32 @@ pub struct Connection {
 //}
 
 // TODO: Replace query_game() with this new version that uses cpursx.ps3
-pub fn query_game_cpursx(ip: &Ipv4Addr) -> Result<String, ureq::Error> {
+pub fn query_game_cpursx(ip: &Ipv4Addr) -> Result<Option<CurrentGame>, ureq::Error> {
     let url = format!("http://{}/cpursx.ps3", ip);
-    let r = ureq::get(url).call()?.into_body().read_to_string()?;
-    dbg!(&r);
-    todo!("Finish query_game_cpursx()");
+    //let body_string: String = ureq::get(url).call()?.into_body().read_to_string()?;
+    //dbg!(&body_string);
+
+    let mut buf: String = String::new();
+    std::fs::File::open("src/example-cpursx-ingame")
+        .unwrap()
+        .read_to_string(&mut buf)
+        .unwrap();
+    let reg = Regex::new(r"<H2>\s*<a[^>]*>([A-Z]{4}\d{5})</a>\s*<a[^>]*>(.+?)(?:\s+\d+\.\d+)?</a>")
+        .unwrap();
+    let captures = reg.captures(buf.as_str());
+    dbg!(&captures);
+
+    match captures {
+        Some(captures) => {
+            let game_id = captures.get(1).unwrap().as_str().to_string();
+            let game_name = captures.get(2).unwrap().as_str().trim().to_string();
+            //dbg!(game_id);
+            //dbg!(game_name);
+            //todo!("Return CurrentGame");
+            Ok(Some(CurrentGame::new(&game_id, &game_name)))
+        }
+        None => Ok(None),
+    }
 }
 
 impl Connection {
@@ -87,23 +110,6 @@ impl Connection {
                 self.game = None;
                 Ok(())
             }
-        }
-    }
-}
-
-#[derive(Debug)]
-pub enum ConnectionError {
-    Ureq(ureq::Error),
-}
-impl From<ureq::Error> for ConnectionError {
-    fn from(value: ureq::Error) -> Self {
-        ConnectionError::Ureq(value)
-    }
-}
-impl std::fmt::Display for ConnectionError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            ConnectionError::Ureq(err) => write!(f, "{err}"),
         }
     }
 }

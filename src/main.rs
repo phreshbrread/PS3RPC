@@ -12,7 +12,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // ------------------------------------------
     let test_ip = Ipv4Addr::new(192, 168, 20, 8);
-    query_game_cpursx(&test_ip);
+    dbg!(query_game_cpursx(&test_ip));
     // ------------------------------------------
 
     // Get config file path
