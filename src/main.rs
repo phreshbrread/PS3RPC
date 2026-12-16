@@ -2,7 +2,7 @@ use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::{connection::*, error::*, *};
-use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use std::{error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
 // TODO: Allow changing IP without restarting
 // TODO: PS3 auto-discovery
@@ -183,13 +183,4 @@ fn main() -> Result<(), Box<dyn Error>> {
         // Delay before restarting
         thread::sleep(user_config.sleep_duration);
     }
-}
-
-pub fn query_game(ip: &str) {
-    todo!();
-}
-
-pub enum ConnectionType {
-    Establish(Box<str>, u8),
-    QueryGame(Box<str>),
 }
