@@ -1,20 +1,12 @@
+use activity::StatusDisplayType;
 use clap::Parser;
-use discord_rich_presence::{
-    DiscordIpc, DiscordIpcClient,
-    activity::{Activity, StatusDisplayType, Assets},
-};
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::{connection::*, error::*, *};
-use std::{error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
-// http://<PS3 ID>/klic.ps3 is the main Webman info page we need
-// TODO: Use cpursc.ps3 instead
-
-/* TODO: Input listener thread
- * Listen for a specified key, which, when activated, will allow the user to stop connection
- * attempt and enter a new IP. */
-
-/* TODO: Allow for changing IP without touching config file
- * Do this with a --new-ip flag or something */
+// TODO: Allow changing IP without restarting
+// TODO: PS3 auto-discovery
+// TODO: Apply --new-ip value on startup, writing to config
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
@@ -114,11 +106,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     connected_to_ps3 = true;
                 }
                 Err(err) => {
-                    println!(
-                        "Failed to connect to PS3 ({}): {}",
-                        user_config.ps3_ip,
-                        err
-                    );
+                    println!("Failed to connect to PS3 ({}): {}", user_config.ps3_ip, err);
 
                     // Wait for a while and then end the main loop early to try again
                     thread::sleep(user_config.reconnect_delay);
@@ -177,10 +165,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             );
 
             // Create image asset for status
-            let assets = Assets::new().large_image(dynamic_image_url);
+            let assets = activity::Assets::new().large_image(dynamic_image_url);
 
             // Update Discord status
-            let new_status = Activity::new()
+            let new_status = activity::Activity::new()
                 .status_display_type(StatusDisplayType::Details)
                 .state(&*current_game.id)
                 .details(&*current_game.name)
