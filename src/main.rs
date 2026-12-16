@@ -90,16 +90,31 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Create Discord IPC Client
     // TODO: Handle broken pipe
     let mut client = DiscordIpcClient::new(DISCORD_CLIENT_ID);
-    if let Err(err) = client.connect() {
+    client.connect().unwrap_or_else(|err| {
         die(format!(
             "ERROR: Failed to connect to Discord IPC: {err}\n\
              INFO: Please make sure Discord and/or ARRPC is running."
-        ));
-    }
+        ))
+    });
 
+    let mut console: Console;
     loop {
-        if !connected {}
+        console = Console::new(&user_config.ps3_ip);
+        let game = console.query_game();
+        match game {
+            Err(err) => {
 
+            }
+            Ok(game) => match game {
+                None => (),
+                Some(game) => {
+                    dbg!(&game);
+                }
+            }
+        }
+        panic!();
+
+        // ------------------------------------------------------
         let conn: Option<Connection> = match Connection::new(&user_config.ps3_ip) {
             Ok(new_conn) => {
                 println!("Connected to PS3 @ {}", new_conn.ip);
