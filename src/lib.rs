@@ -53,9 +53,10 @@ pub fn get_cache_path() -> Option<PathBuf> {
 }
 
 pub fn create_config_dir(path: &PathBuf) -> Result<(), std::io::Error> {
+    // TODO: Fall back to safe default path
     let p = path
         .parent()
-        .expect("Failed to find path parent directories");
+        .unwrap_or_else(|| die("Failed to find path parent directories"));
     fs::create_dir_all(p)?;
 
     Ok(())

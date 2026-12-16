@@ -23,7 +23,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Convert file path to string slice for future usage
     let path_str: &str = config_file_path
         .to_str()
-        .expect("Failed to convert file path to string");
+        .unwrap_or_else(|| die("Failed to convert file path to string"));
 
     println!("INFO: Config path: {}", path_str);
 
