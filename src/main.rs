@@ -87,6 +87,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     // Create Discord IPC Client
+    // TODO: Handle broken pipe
     let mut client = DiscordIpcClient::new("1535304909019418705");
     if let Err(err) = client.connect() {
         die(format!(

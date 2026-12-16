@@ -45,16 +45,25 @@ impl From<std::io::Error> for ConfigReadError {
 #[derive(Debug)]
 pub enum QueryError {
     Ureq(ureq::Error),
+    Regex(regex::Error),
+    Capture,
 }
 impl From<ureq::Error> for QueryError {
     fn from(value: ureq::Error) -> Self {
         QueryError::Ureq(value)
     }
 }
+impl From<regex::Error> for QueryError {
+    fn from(value: regex::Error) -> Self {
+        QueryError::Regex(value)
+    }
+}
 impl std::fmt::Display for QueryError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             QueryError::Ureq(err) => write!(f, "{err}"),
+            QueryError::Regex(err) => write!(f, "{err}"),
+            QueryError::Capture => todo!("Capture error"),
         }
     }
 }

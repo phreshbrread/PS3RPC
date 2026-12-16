@@ -1,6 +1,8 @@
 use regex::Regex;
 use std::net::Ipv4Addr;
 
+use crate::error::QueryError;
+
 #[derive(Debug)]
 pub struct CurrentGame {
     pub id: Box<str>,
@@ -46,21 +48,20 @@ impl Connection {
         })
     }
 
-    pub fn query_game_cpursx(&mut self) -> Result<(), ureq::Error> {
+    pub fn query_game_cpursx(&mut self) -> Result<(), QueryError> {
         let url = format!("http://{}/cpursx.ps3", self.ip);
 
         let body_string: String = ureq::get(url).call()?.into_body().read_to_string()?;
 
         let reg =
-            Regex::new(r"<H2>\s*<a[^>]*>([A-Z]{4}\d{5})</a>\s*<a[^>]*>(.+?)(?:\s+\d+\.\d+)?</a>")
-                .unwrap();
+            Regex::new(r"<H2>\s*<a[^>]*>([A-Z]{4}\d{5})</a>\s*<a[^>]*>(.+?)(?:\s+\d+\.\d+)?</a>")?;
         let captures = reg.captures(body_string.as_str());
 
         match captures {
             Some(captures) => {
                 self.game = Some(CurrentGame::new(
-                    captures.get(1).unwrap().as_str(),        // ID
-                    captures.get(2).unwrap().as_str().trim(), // Game
+                    captures.get(1).ok_or(QueryError::Capture)?.as_str(), // ID
+                    captures.get(2).ok_or(QueryError::Capture)?.as_str().trim(), // Game
                 ));
                 Ok(())
             }
