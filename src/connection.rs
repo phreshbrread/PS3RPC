@@ -49,6 +49,17 @@ impl Console {
 }
 
 /* --- Old implementation --- */
+pub fn establish_connection(ip: &Ipv4Addr) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
+    let url = format!(
+        "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
+        ip
+    );
+
+    let response = ureq::get(url).call()?;
+
+    return Ok(response);
+}
+
 #[derive(Debug)]
 pub struct Connection {
     pub ip: Ipv4Addr,
