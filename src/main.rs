@@ -9,6 +9,7 @@ use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration}
 // TODO: Apply --new-ip value on startup, writing to config
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
+    let mut connected = false;
 
     // Get config file path
     let Some(config_file_path) = get_config_path() else {
@@ -98,6 +99,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     loop {
+        if !connected {}
+
         let conn: Option<Connection> = match Connection::new(&user_config.ps3_ip) {
             Ok(new_conn) => {
                 println!("Connected to PS3 @ {}", new_conn.ip);
@@ -115,7 +118,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         if let Some(mut conn) = conn {
             // TODO: Handle connection error
             if let Err(err) = conn.query_game_cpursx() {
-                todo!("Handle error: {:#?}", err);
+                match err {
+                    QueryError::Ureq(ureq::Error::Io(err)) => {
+                        die(format!("{err}").as_str());
+                    }
+                    _ => todo!("Handle error: {:#?}", err),
+                }
             };
 
             if let Some(current_game) = conn.game {
