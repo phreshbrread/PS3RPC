@@ -142,10 +142,14 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .details(current_game.name())
                 .assets(assets);
 
-            client.set_activity(new_status)?;
+            client
+                .set_activity(new_status)
+                .unwrap_or_else(|err| die(format!("Failed to update Discord status: {err}")))
         } else {
             println!("Current game: None");
-            client.clear_activity()?;
+            client
+                .clear_activity()
+                .unwrap_or_else(|err| die(format!("Failed to update Discord status: {err}")))
         }
 
         // Delay before restarting
