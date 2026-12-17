@@ -10,10 +10,13 @@ pub struct CurrentGame {
 }
 
 impl CurrentGame {
-    pub fn new(id: &str, name: &str) -> Self {
+    pub fn new<T>(id: T, name: T) -> Self
+    where
+        T: Into<Box<str>>,
+    {
         CurrentGame {
-            id: Box::from(id),
-            name: Box::from(name),
+            id: id.into(),
+            name: name.into(),
         }
     }
     pub fn id(&self) -> &str {
