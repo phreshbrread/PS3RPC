@@ -1,8 +1,9 @@
 use regex::Regex;
-use std::net::Ipv4Addr;
+use std::{fmt, net::Ipv4Addr};
 
 use crate::error::QueryError;
 
+// TODO: Maybe create an explicit type for ID? Might be overkill though
 #[derive(Debug)]
 pub struct CurrentGame {
     id: Box<str>,
@@ -10,6 +11,7 @@ pub struct CurrentGame {
 }
 
 impl CurrentGame {
+    // Function accepts any types that can be implicitly converted to a Box<str>
     pub fn new<T>(id: T, name: T) -> Self
     where
         T: Into<Box<str>>,
@@ -19,16 +21,18 @@ impl CurrentGame {
             name: name.into(),
         }
     }
+
     pub fn id(&self) -> &str {
         &self.id
     }
+
     pub fn name(&self) -> &str {
         &self.name
     }
 }
 
-impl std::fmt::Display for CurrentGame {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for CurrentGame {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} [{}]", self.name, self.id)
     }
 }

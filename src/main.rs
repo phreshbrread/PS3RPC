@@ -12,7 +12,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Get config file path
     let Some(config_file_path) = get_config_path() else {
-        die("ERROR: Failed to get config file path".into());
+        die("ERROR: Failed to get config file path");
     };
 
     // Delete config file if requested
@@ -23,7 +23,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Convert file path to string slice for future usage
     let path_str: &str = config_file_path
         .to_str()
-        .unwrap_or_else(|| die("Failed to convert file path to string".into()));
+        .unwrap_or_else(|| die("Failed to convert file path to string"));
 
     println!("INFO: Config path: {}", path_str);
 

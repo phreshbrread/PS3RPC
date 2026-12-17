@@ -54,7 +54,7 @@ pub fn create_config_dir(path: &PathBuf) -> Result<(), std::io::Error> {
     // TODO: Fall back to safe default path
     let p = path
         .parent()
-        .unwrap_or_else(|| die("Failed to find path parent directories".into()));
+        .unwrap_or_else(|| die("Failed to find path parent directories"));
     fs::create_dir_all(p)?;
 
     Ok(())
@@ -82,8 +82,11 @@ pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigWr
     Ok(())
 }
 
-pub fn flushed_print(str: &str) {
-    print!("{}", str);
+pub fn flushed_print<T>(str: T)
+where
+    T: Into<Box<str>>,
+{
+    print!("{}", str.into());
     let _ = std::io::stdout().flush();
 }
 
@@ -99,8 +102,11 @@ pub fn any_key_continue() {
     let _ = io::stdin().read_line(&mut String::new());
 }
 
-pub fn die(msg: String) -> ! {
-    println!("{msg}");
+pub fn die<T>(msg: T) -> !
+where
+    T: Into<Box<str>>,
+{
+    println!("{}", msg.into());
     any_key_continue();
     std::process::exit(1);
 }
