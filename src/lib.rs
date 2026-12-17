@@ -43,15 +43,11 @@ impl UserConfig {
 }
 
 pub fn get_config_path() -> Option<PathBuf> {
-    let path = dirs::config_dir()?.join("ps3rpc").join("settings.toml");
-
-    Some(path)
+    Some(dirs::config_dir()?.join("ps3rpc").join("settings.toml"))
 }
 
 pub fn get_cache_path() -> Option<PathBuf> {
-    let path = dirs::cache_dir()?.join("ps3rpc");
-
-    Some(path)
+    Some(dirs::cache_dir()?.join("ps3rpc"))
 }
 
 pub fn create_config_dir(path: &PathBuf) -> Result<(), std::io::Error> {
@@ -75,9 +71,7 @@ pub fn create_empty_config(path: &PathBuf) -> Result<(), io::Error> {
 pub fn load_user_config(path: &PathBuf) -> Result<UserConfig, ConfigReadError> {
     let cfg_string: String = fs::read_to_string(&path)?;
 
-    let cfg = toml::from_str(&cfg_string)?;
-
-    Ok(cfg)
+    Ok(toml::from_str(&cfg_string)?)
 }
 
 pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigWriteError> {
