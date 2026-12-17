@@ -68,13 +68,13 @@ pub fn create_empty_config(path: &PathBuf) -> Result<(), io::Error> {
     Ok(())
 }
 
-pub fn load_user_config(path: &PathBuf) -> Result<UserConfig, ConfigReadError> {
+pub fn load_user_config(path: &PathBuf) -> Result<UserConfig, ConfigError> {
     let cfg_string: String = fs::read_to_string(&path)?;
 
     Ok(toml::from_str(&cfg_string)?)
 }
 
-pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigWriteError> {
+pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigError> {
     let toml_str = toml::to_string(&cfg)?;
 
     std::fs::write(&path, &toml_str)?;

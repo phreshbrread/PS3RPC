@@ -42,10 +42,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
                 match err {
                     // Print serde's TOML deserialize error
-                    ConfigReadError::TomlDeError(err) => println!("{err}"),
+                    ConfigError::Deserialize(err) => println!("{err}"),
 
-                    // Ignore as a fatal IO error will be handled later
-                    ConfigReadError::IoError(_) => (),
+                    // Ignore as other fatal errors will be handled later
+                    _ => (),
                 }
                 println!("INFO: Creating a new config at {path_str}");
 
