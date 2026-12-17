@@ -22,12 +22,35 @@ impl CurrentGame {
 #[derive(Debug)]
 pub struct Console {
     pub ip: Ipv4Addr,
+    connected: bool,
 }
 
 impl Console {
     pub fn new(ip: &Ipv4Addr) -> Console {
-        Console { ip: *ip }
+        Console {
+            ip: *ip,
+            connected: false,
+        }
     }
+
+    pub fn is_connected(&self) -> bool {
+        self.connected
+    }
+
+    pub fn connect(&mut self) -> Result<(), ureq::Error> {
+        let url = format!(
+            "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
+            self.ip
+        );
+
+        //let response = ureq::get(url).call()?;
+        let _ = ureq::get(url).call()?;
+
+        self.connected = true;
+
+        return Ok(());
+    }
+
     pub fn query_game(&self) -> Result<Option<CurrentGame>, QueryError> {
         let url = format!("http://{}/cpursx.ps3", self.ip);
 
@@ -49,7 +72,9 @@ impl Console {
 }
 
 /* --- Old implementation --- */
-pub fn establish_connection(ip: &Ipv4Addr) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
+pub fn establish_connection(
+    ip: &Ipv4Addr,
+) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
     let url = format!(
         "http://{}/notify.ps3mapi?msg=Rich+Presence+connection+established&icon=0&snd=",
         ip

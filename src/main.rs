@@ -2,7 +2,7 @@ use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::{connection::*, error::*, *};
-use std::{error::Error, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
 // TODO: Allow changing IP without restarting
 // TODO: PS3 auto-discovery
@@ -15,7 +15,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         die("ERROR: Failed to get config file path".into());
     };
 
-    let path_str: &str = config_file_path.to_str().unwrap();
+    // Delete config file if requested
+    if args.delete_config {
+        let _ = fs::remove_file(&config_file_path);
+    }
+
+    // Convert file path to string slice for future usage
+    let path_str: &str = config_file_path
+        .to_str()
+        .unwrap_or_else(|| die("Failed to convert file path to string".into()));
+
     println!("INFO: Config path: {}", path_str);
 
     /* Try to read from config file to a string.
@@ -77,36 +86,33 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
 
-    let mut connected_to_ps3 = false;
-    let webman_url = format!("http://{}/klic.ps3", user_config.ps3_ip);
-
-    let mut current_game: Option<CurrentGame>;
-
     // Create Discord IPC Client
-    let mut client = DiscordIpcClient::new("1535304909019418705");
-    match client.connect() {
-        Ok(()) => (),
-        Err(err) => {
-            die(format!(
-                "ERROR: Failed to connect to Discord IPC: {err}\n\
-                INFO: Please make sure Discord and/or ARRPC is running."
-            ));
-        }
-    }
+    // TODO: Handle broken pipe
+    let mut client = DiscordIpcClient::new(DISCORD_CLIENT_ID);
+    client.connect().unwrap_or_else(|err| {
+        die(format!(
+            "ERROR: Failed to connect to Discord IPC: {err}\n\
+             INFO: Please make sure Discord and/or ARRPC is running."
+        ))
+    });
+
+    let mut console = Console::new(&user_config.ps3_ip);
 
     loop {
         // TODO: Consolidate connection attempts
         // Send connection message to PS3 if we haven't already
-        if !connected_to_ps3 {
-            println!("Attempting to connect to PS3 ({})", user_config.ps3_ip);
+        if !console.is_connected() {
+            println!("Attempting to connect to PS3 ({})", console.ip);
 
-            match establish_connection(&user_config.ps3_ip) {
-                Ok(_) => {
-                    println!("Connected to PS3 ({})", user_config.ps3_ip);
-                    connected_to_ps3 = true;
+            match console.connect() {
+                Ok(()) => {
+                    println!("Connected to PS3 ({})", console.ip);
                 }
                 Err(err) => {
-                    println!("Failed to connect to PS3 ({}): {}", user_config.ps3_ip, err);
+                    println!(
+                        "WARNING: Failed to connect to PS3 ({}): {}",
+                        console.ip, err
+                    );
 
                     // Wait for a while and then end the main loop early to try again
                     thread::sleep(user_config.reconnect_delay);
@@ -115,42 +121,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
 
-        // Handle page manipulation in it's own scope so we can drop whatever data we don't need
-        // TODO: Extract into function
-        {
-            let page: String = match ureq::get(webman_url.as_str()).call() {
-                Ok(mut response) => response.body_mut().read_to_string()?,
-                Err(err) => {
-                    println!(
-                        "Failed to connect to PS3 ({}): {}",
-                        user_config.ps3_ip,
-                        err.into_io()
-                    );
-
-                    // Reset connection status and end loop early
-                    connected_to_ps3 = false;
-                    thread::sleep(user_config.reconnect_delay);
-                    continue;
-                }
-            };
-
-            if page.contains("KLIC: Not in-game!") {
-                current_game = None;
-            } else {
-                let (mut trimmed_page, _) = page.split_once("</H2>").unwrap();
-                (_, trimmed_page) = trimmed_page.split_once("<h2>").unwrap();
-
-                if trimmed_page.len() > 1 {
-                    let (id, game) = trimmed_page.split_at(10);
-                    current_game = Some(CurrentGame::new(id.trim_end(), game));
-                } else {
-                    current_game = None;
-                }
-            }
-        }
-
-        // The following only runs if current_game is Some()
-        if let Some(current_game) = current_game {
+        if let Ok(Some(current_game)) = console.query_game() {
             // Output to terminal
             println!(
                 "Current Game: {} [{}]",
