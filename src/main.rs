@@ -129,7 +129,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             // TODO: Fallback to generic image if needed
             let dynamic_image_url = format!(
                 "https://raw.githubusercontent.com/aldostools/Resources/main/COV/{}.JPG",
-                current_game.id
+                current_game.id()
             );
 
             // Create image asset for status
@@ -138,8 +138,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             // Update Discord status
             let new_status = activity::Activity::new()
                 .status_display_type(StatusDisplayType::Details)
-                .state(&*current_game.id)
-                .details(&*current_game.name)
+                .state(current_game.id())
+                .details(current_game.name())
                 .assets(assets);
 
             client.set_activity(new_status)?;

@@ -5,8 +5,8 @@ use crate::error::QueryError;
 
 #[derive(Debug)]
 pub struct CurrentGame {
-    pub id: Box<str>,
-    pub name: Box<str>,
+    id: Box<str>,
+    name: Box<str>,
 }
 
 impl CurrentGame {
@@ -15,6 +15,12 @@ impl CurrentGame {
             id: Box::from(id),
             name: Box::from(name),
         }
+    }
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+    pub fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -48,7 +54,6 @@ impl Console {
             self.ip
         );
 
-        //let response = ureq::get(url).call()?;
         let _ = ureq::get(url).call()?;
 
         self.connected = true;
