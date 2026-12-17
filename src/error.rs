@@ -19,7 +19,7 @@ impl From<std::io::Error> for ConfigWriteError {
 }
 
 impl fmt::Display for ConfigWriteError {
-    fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(fmt, "{self}")
     }
 }
@@ -42,6 +42,7 @@ impl From<std::io::Error> for ConfigReadError {
     }
 }
 
+// TODO: Improve errors
 #[derive(Debug)]
 pub enum QueryError {
     Ureq(ureq::Error),
@@ -58,12 +59,12 @@ impl From<regex::Error> for QueryError {
         QueryError::Regex(value)
     }
 }
-impl std::fmt::Display for QueryError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for QueryError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             QueryError::Ureq(err) => write!(f, "{err}"),
             QueryError::Regex(err) => write!(f, "{err}"),
-            QueryError::Capture => todo!("Capture error"),
+            QueryError::Capture => write!(f, "Regex capture error"),
         }
     }
 }
