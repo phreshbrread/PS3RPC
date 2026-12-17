@@ -123,10 +123,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         if let Ok(Some(current_game)) = console.query_game() {
             // Output to terminal
-            println!(
-                "Current Game: {} [{}]",
-                &current_game.name, &current_game.id
-            );
+            println!("Current Game: {}", &current_game);
 
             // Pull image based on game ID
             // TODO: Fallback to generic image if needed
