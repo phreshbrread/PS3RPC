@@ -88,6 +88,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Create Discord IPC Client
     // TODO: Handle broken pipe
+    // TODO: Discord error resilience
     let mut client = DiscordIpcClient::new(DISCORD_CLIENT_ID);
     client.connect().unwrap_or_else(|err| {
         die(format!(
@@ -144,12 +145,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
             client
                 .set_activity(new_status)
-                .unwrap_or_else(|err| die(format!("Failed to update Discord status: {err}")))
+                .unwrap_or_else(|err| die(format!("ERROR: Failed to update Discord status: {err}")))
         } else {
             println!("Current game: None");
             client
                 .clear_activity()
-                .unwrap_or_else(|err| die(format!("Failed to update Discord status: {err}")))
+                .unwrap_or_else(|err| die(format!("ERROR: Failed to update Discord status: {err}")))
         }
 
         // Delay before restarting
