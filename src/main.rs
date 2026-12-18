@@ -4,9 +4,15 @@ use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::{connection::*, error::*, *};
 use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
 
-// TODO: Allow changing IP without restarting
-// TODO: PS3 auto-discovery
-// TODO: Apply --new-ip value on startup, writing to config
+/* TODO:
+ * - Offload main() logic into separate functions
+ * - Prevent infinite loop on corrupt config
+ * - Handle Ok(Some), Ok(None), and Err separately in query_game()
+ * - Avoid redundant clear_activity() calls
+ * - Allow changing IP without restarting
+ * - PS3 auto-discovery
+ * - Apply --new-ip value on startup, writing to config */
+
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
@@ -17,7 +23,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Delete config file if requested
     if args.delete_config {
-        let _ = fs::remove_file(&config_file_path);
+        if let Err(err) = fs::remove_file(&config_file_path) {
+            match err.kind() {
+                std::io::ErrorKind::NotFound => (),
+                _ => die("ERROR: Failed to delete config: {err}"),
+            }
+        }
     }
 
     // Convert file path to string slice for future usage
