@@ -1,12 +1,52 @@
 pub mod connection;
 pub mod error;
+use activity::StatusDisplayType;
 use clap::Parser;
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use error::*;
 use serde::{Deserialize, Serialize};
 use std::{fs, io, net::Ipv4Addr, path::PathBuf, time::Duration};
 use toolbox::*;
 
+use crate::connection::CurrentGame;
+
 pub const DISCORD_CLIENT_ID: &str = "1535304909019418705";
+
+pub enum StatusState {
+    Ingame,
+    Clear,
+}
+
+// TODO: Put current_game in StatusState::Ingame
+pub fn set_discord_status(
+    client: &mut discord_rich_presence::DiscordIpcClient,
+    current_game: &CurrentGame,
+    discord_status_state: &mut StatusState,
+) {
+    // Output to terminal
+    println!("Current Game: {}", &current_game);
+
+    // Pull image based on game ID
+    let dynamic_image_url = format!(
+        "https://raw.githubusercontent.com/aldostools/Resources/main/COV/{}.JPG",
+        current_game.id()
+    );
+
+    // Create image asset for status
+    let assets = activity::Assets::new().large_image(dynamic_image_url);
+
+    // Update Discord status
+    let new_status = activity::Activity::new()
+        .status_display_type(StatusDisplayType::Details)
+        .state(current_game.id())
+        .details(current_game.name())
+        .assets(assets);
+
+    client
+        .set_activity(new_status)
+        .unwrap_or_else(|err| die(format!("ERROR: Failed to update Discord status: {err}")));
+    *discord_status_state = StatusState::Ingame;
+}
 
 #[derive(Parser, Debug)]
 #[command(version)]

@@ -8,7 +8,6 @@ use toolbox::*;
 /* TODO:
  * - Offload main() logic into separate functions
  * - Prevent infinite loop on corrupt config
- * - Handle Ok(Some), Ok(None), and Err separately in query_game()
  * - Avoid redundant clear_activity() calls
  * - Allow changing IP without restarting
  * - PS3 auto-discovery
@@ -108,6 +107,7 @@ fn main() -> Result<(), Box<dyn Error>> {
              INFO: Please make sure Discord and/or ARRPC is running."
         ))
     });
+    let mut discord_status_state: StatusState = StatusState::Clear;
 
     let mut console = Console::new(&user_config.ps3_ip);
 
@@ -134,35 +134,27 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
 
-        if let Ok(Some(current_game)) = console.query_game() {
-            // Output to terminal
-            println!("Current Game: {}", &current_game);
-
-            // Pull image based on game ID
-            // TODO: Fallback to generic image if needed
-            let dynamic_image_url = format!(
-                "https://raw.githubusercontent.com/aldostools/Resources/main/COV/{}.JPG",
-                current_game.id()
-            );
-
-            // Create image asset for status
-            let assets = activity::Assets::new().large_image(dynamic_image_url);
-
-            // Update Discord status
-            let new_status = activity::Activity::new()
-                .status_display_type(StatusDisplayType::Details)
-                .state(current_game.id())
-                .details(current_game.name())
-                .assets(assets);
-
-            client
-                .set_activity(new_status)
-                .unwrap_or_else(|err| die(format!("ERROR: Failed to update Discord status: {err}")))
-        } else {
-            println!("Current game: None");
-            client
-                .clear_activity()
-                .unwrap_or_else(|err| die(format!("ERROR: Failed to update Discord status: {err}")))
+        // TODO: Restructure to remove some indentation
+        match console.query_game() {
+            Ok(current_game) => match current_game {
+                Some(current_game) => {
+                    set_discord_status(&mut client, &current_game, &mut discord_status_state)
+                }
+                None => {
+                    // Only clear status if it was previously ingame
+                    if let StatusState::Ingame = discord_status_state {
+                        println!("Current game: None");
+                        client.clear_activity().unwrap_or_else(|err| {
+                            die(format!("ERROR: Failed to update Discord status: {err}"))
+                        });
+                        discord_status_state = StatusState::Clear;
+                    }
+                }
+            },
+            Err(err) => match err {
+                // TODO: Handle errors properly
+                _ => todo!("Handle error: {err}"),
+            },
         }
 
         // Delay before restarting
