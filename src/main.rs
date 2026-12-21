@@ -1,3 +1,4 @@
+use toolbox::*;
 use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};

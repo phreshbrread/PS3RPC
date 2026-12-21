@@ -416,6 +416,7 @@ dependencies = [
  "regex",
  "serde",
  "toml",
+ "toolbox",
  "ureq",
 ]
 
@@ -679,6 +680,11 @@ name = "toml_writer"
 version = "1.2.0+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
+
+[[package]]
+name = "toolbox"
+version = "0.1.0"
+source = "git+https://github.com/phreshbrread/toolbox#114df2594d23522cf8f965cb7f46e871c82f7ed2"
 
 [[package]]
 name = "unicode-ident"
