@@ -61,7 +61,11 @@ impl Console {
             self.ip
         );
 
-        let _ = ureq::get(url).call()?;
+        // Reset connection status on fail
+        if let Err(err) = ureq::get(url).call() {
+            self.connected = false;
+            return Err(err);
+        }
 
         self.connected = true;
 

@@ -3,13 +3,7 @@ pub mod error;
 use clap::Parser;
 use error::*;
 use serde::{Deserialize, Serialize};
-use std::{
-    fs,
-    io::{self, Write},
-    net::Ipv4Addr,
-    path::PathBuf,
-    time::Duration,
-};
+use std::{fs, io, net::Ipv4Addr, path::PathBuf, time::Duration};
 use toolbox::*;
 
 pub const DISCORD_CLIENT_ID: &str = "1535304909019418705";

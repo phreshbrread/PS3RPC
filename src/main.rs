@@ -1,9 +1,9 @@
-use toolbox::*;
 use activity::StatusDisplayType;
 use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use ps3rpc::{connection::*, error::*, *};
 use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use toolbox::*;
 
 /* TODO:
  * - Offload main() logic into separate functions
