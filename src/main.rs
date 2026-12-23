@@ -37,64 +37,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     println!("INFO: Config path: {}", path_str);
 
-    /* Try to read from config file to a string.
-     * A loop is needed so we can try load again right after we create the new config file */
-    let user_config: UserConfig;
-    loop {
-        match load_user_config(&config_file_path) {
-            Ok(cfg) => {
-                user_config = cfg;
-                break;
-            }
-            Err(err) => {
-                /* --- If config doesn't exist --- */
-                println!("WARNING: A valid config file could not be loaded");
-
-                match err {
-                    // Print serde's TOML deserialize error
-                    ConfigError::Deserialize(err) => println!("{err}"),
-
-                    // Ignore as other fatal errors will be handled later
-                    _ => (),
-                }
-                println!("INFO: Creating a new config at {path_str}");
-
-                // Create new folder & file
-                if let Err(err) = create_empty_config(&config_file_path) {
-                    die(format!("ERROR: Failed to create new config file: {err}"));
-                }
-
-                // Get PS3 IP from user
-                let ip: Ipv4Addr;
-                match args.new_ip {
-                    Some(new_ip) => {
-                        ip = new_ip;
-                    }
-                    None => loop {
-                        flushed_print("Please enter PS3 IP: ");
-                        match Ipv4Addr::from_str(read_line_as_string()?.trim()) {
-                            Ok(new_ip) => {
-                                ip = new_ip;
-                                break;
-                            }
-                            Err(err) => {
-                                println!("Invalid IP: {err}")
-                            }
-                        };
-                    },
-                }
-
-                // Create new settings struct with user-specified IP
-                let user_config =
-                    UserConfig::new(ip, Duration::from_secs(5), Duration::from_secs(10));
-
-                // Write config to file, dying if it fails
-                if let Err(err) = save_user_config(&user_config, &config_file_path) {
-                    die(format!("ERROR: Failed to write config file: {err}"));
-                }
-            }
-        }
-    }
+    // Load settings from config
+    let user_config: UserConfig = load_ps3rpc_settings(&config_file_path, path_str, &args);
 
     // Create Discord IPC Client
     // TODO: Handle broken pipe

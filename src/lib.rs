@@ -5,7 +5,7 @@ use clap::Parser;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use error::*;
 use serde::{Deserialize, Serialize};
-use std::{fs, io, net::Ipv4Addr, path::PathBuf, time::Duration};
+use std::{fs, io, net::Ipv4Addr, path::PathBuf, str::FromStr, time::Duration};
 use toolbox::*;
 
 use crate::connection::CurrentGame;
@@ -115,4 +115,64 @@ pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigEr
     std::fs::write(&path, &toml_str)?;
 
     Ok(())
+}
+
+// TODO: Clean up function
+pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &Args) -> UserConfig {
+    /* Try to read from config file to a string.
+     * A loop is needed so we can try load again right after we create the new config file */
+    loop {
+        match load_user_config(&config_file_path) {
+            Ok(cfg) => {
+                return cfg;
+            }
+            Err(err) => {
+                /* --- If config doesn't exist --- */
+                println!("WARNING: A valid config file could not be loaded");
+
+                match err {
+                    // Print serde's TOML deserialize error
+                    ConfigError::Deserialize(err) => println!("{err}"),
+
+                    // Ignore as other fatal errors will be handled later
+                    _ => (),
+                }
+                println!("INFO: Creating a new config at {path_str}");
+
+                // Create new folder & file
+                if let Err(err) = create_empty_config(&config_file_path) {
+                    die(format!("ERROR: Failed to create new config file: {err}"));
+                }
+
+                let ip: Ipv4Addr;
+                // Get PS3 IP from user
+                match args.new_ip {
+                    Some(new_ip) => {
+                        ip = new_ip;
+                    }
+                    None => loop {
+                        flushed_print("Please enter PS3 IP: ");
+                        match Ipv4Addr::from_str(read_line_as_string().unwrap().trim()) {
+                            Ok(new_ip) => {
+                                ip = new_ip;
+                                break;
+                            }
+                            Err(err) => {
+                                println!("Invalid IP: {err}")
+                            }
+                        };
+                    },
+                }
+
+                // Create new settings struct with user-specified IP
+                let user_config =
+                    UserConfig::new(ip, Duration::from_secs(5), Duration::from_secs(10));
+
+                // Write config to file, dying if it fails
+                if let Err(err) = save_user_config(&user_config, &config_file_path) {
+                    die(format!("ERROR: Failed to write config file: {err}"));
+                }
+            }
+        }
+    }
 }
