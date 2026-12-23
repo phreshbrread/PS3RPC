@@ -8,7 +8,6 @@ use toolbox::*;
 /* TODO:
  * - Offload main() logic into separate functions
  * - Prevent infinite loop on corrupt config
- * - Avoid redundant clear_activity() calls
  * - Allow changing IP without restarting
  * - PS3 auto-discovery
  * - Apply --new-ip value on startup, writing to config */
@@ -134,27 +133,34 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
 
-        // TODO: Restructure to remove some indentation
         match console.query_game() {
-            Ok(current_game) => match current_game {
-                Some(current_game) => {
-                    set_discord_status(&mut client, &current_game, &mut discord_status_state)
-                }
-                None => {
-                    // Only clear status if it was previously ingame
-                    if let StatusState::Ingame = discord_status_state {
-                        println!("Current game: None");
-                        client.clear_activity().unwrap_or_else(|err| {
-                            die(format!("ERROR: Failed to update Discord status: {err}"))
-                        });
-                        discord_status_state = StatusState::Clear;
+            // Update the status regardless of change
+            Ok(Some(current_game)) => {
+                set_discord_status(&mut client, &current_game, &mut discord_status_state)
+            }
+            // Clear status if we haven't already
+            Ok(None) if matches!(discord_status_state, StatusState::Ingame) => {
+                println!("Current game: None");
+                client.clear_activity().unwrap_or_else(|err| {
+                    die(format!("ERROR: Failed to update Discord status: {err}"))
+                });
+                discord_status_state = StatusState::Clear;
+            }
+            // Do nothing if status is already clear
+            Ok(None) => {}
+            Err(err) => {
+                // Create error message before passing to die()
+                // TODO: Try to handle errors gracefully
+                let msg = match err {
+                    QueryError::Capture => {
+                        String::from("ERROR: Failed to capture game ID or name with regex")
                     }
-                }
-            },
-            Err(err) => match err {
-                // TODO: Handle errors properly
-                _ => todo!("Handle error: {err}"),
-            },
+                    QueryError::Regex(err) => err.to_string(),
+                    QueryError::Ureq(err) => err.to_string(),
+                };
+
+                die(format!("ERROR: {msg}"));
+            }
         }
 
         // Delay before restarting
