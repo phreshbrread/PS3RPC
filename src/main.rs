@@ -21,12 +21,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Delete config file if requested
     if args.delete_config {
-        if let Err(err) = fs::remove_file(&config_file_path) {
-            match err.kind() {
-                std::io::ErrorKind::NotFound => (),
-                _ => die("ERROR: Failed to delete config: {err}"),
-            }
-        }
+        fs::remove_file(&config_file_path).unwrap_or_else(|err| match err.kind() {
+            std::io::ErrorKind::NotFound => (),
+            _ => die("ERROR: Failed to delete config: {err}"),
+        })
     }
 
     // Convert file path to string slice for future usage

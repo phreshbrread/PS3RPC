@@ -140,9 +140,9 @@ pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &A
                 println!("INFO: Creating a new config at {path_str}");
 
                 // Create new folder & file
-                if let Err(err) = create_empty_config(&config_file_path) {
+                create_empty_config(&config_file_path).unwrap_or_else(|err| {
                     die(format!("ERROR: Failed to create new config file: {err}"));
-                }
+                });
 
                 let ip: Ipv4Addr;
                 // Get PS3 IP from user
@@ -169,9 +169,9 @@ pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &A
                     UserConfig::new(ip, Duration::from_secs(5), Duration::from_secs(10));
 
                 // Write config to file, dying if it fails
-                if let Err(err) = save_user_config(&user_config, &config_file_path) {
+                save_user_config(&user_config, &config_file_path).unwrap_or_else(|err| {
                     die(format!("ERROR: Failed to write config file: {err}"));
-                }
+                });
             }
         }
     }
