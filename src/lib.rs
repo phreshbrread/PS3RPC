@@ -117,7 +117,7 @@ pub fn save_user_config(cfg: &UserConfig, path: &PathBuf) -> Result<(), ConfigEr
     Ok(())
 }
 
-// TODO: Clean up function
+// TODO: This function kinda sucks. Please clean it up
 pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &Args) -> UserConfig {
     /* Try to read from config file to a string.
      * A loop is needed so we can try load again right after we create the new config file */
@@ -137,6 +137,7 @@ pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &A
                     // Ignore as other fatal errors will be handled later
                     _ => (),
                 }
+
                 println!("INFO: Creating a new config at {path_str}");
 
                 // Create new folder & file
@@ -144,15 +145,15 @@ pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &A
                     die(format!("ERROR: Failed to create new config file: {err}"));
                 });
 
-                let ip: Ipv4Addr;
                 // Get PS3 IP from user
-                match args.new_ip {
-                    Some(new_ip) => {
-                        ip = new_ip;
-                    }
-                    None => loop {
+                // TODO: Move args.new_ip to end of function
+                let ip: Ipv4Addr;
+                if args.new_ip.is_none() {
+                    loop {
                         flushed_print("Please enter PS3 IP: ");
-                        match Ipv4Addr::from_str(read_line_as_string().unwrap().trim()) {
+
+                        let new_ip = Ipv4Addr::from_str(read_line_as_string().unwrap().trim());
+                        match new_ip {
                             Ok(new_ip) => {
                                 ip = new_ip;
                                 break;
@@ -161,7 +162,9 @@ pub fn load_ps3rpc_settings(config_file_path: &PathBuf, path_str: &str, args: &A
                                 println!("Invalid IP: {err}")
                             }
                         };
-                    },
+                    }
+                } else {
+                    ip = args.new_ip.unwrap()
                 }
 
                 // Create new settings struct with user-specified IP

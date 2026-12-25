@@ -36,6 +36,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Load settings from config
     let user_config: UserConfig = load_ps3rpc_settings(&config_file_path, path_str, &args);
+    // TODO: Overwrite ip if args.new_ip is Some(), saving to config
 
     // Create Discord IPC Client
     // TODO: Handle broken pipe
@@ -47,7 +48,7 @@ fn main() -> Result<(), Box<dyn Error>> {
              INFO: Please make sure Discord and/or ARRPC is running."
         ))
     });
-    let mut discord_status_state: StatusState = StatusState::Clear;
+    let mut discord_status_state = StatusState::Clear;
 
     let mut console = Console::new(&user_config.ps3_ip);
 
@@ -57,20 +58,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         if !console.is_connected() {
             println!("Attempting to connect to PS3 ({})", console.ip);
 
-            match console.connect() {
-                Ok(()) => {
-                    println!("Connected to PS3 ({})", console.ip);
-                }
-                Err(err) => {
-                    println!(
-                        "WARNING: Failed to connect to PS3 ({}): {}",
-                        console.ip, err
-                    );
+            if let Err(err) = console.connect() {
+                println!(
+                    "WARNING: Failed to connect to PS3 ({}): {}",
+                    console.ip, err
+                );
 
-                    // Wait for a while and then end the main loop early to try again
-                    thread::sleep(user_config.reconnect_delay);
-                    continue;
-                }
+                // Wait for a while before ending the main loop early to try again
+                thread::sleep(user_config.reconnect_delay);
+                continue;
+            } else {
+                println!("Connected to PS3 ({})", console.ip);
             }
         }
 

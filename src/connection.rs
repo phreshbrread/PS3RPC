@@ -12,10 +12,7 @@ pub struct CurrentGame {
 
 impl CurrentGame {
     // Function accepts any types that can be implicitly converted to a Box<str>
-    pub fn new<T>(id: T, name: T) -> Self
-    where
-        T: Into<Box<str>>,
-    {
+    pub fn new<T: Into<Box<str>>>(id: T, name: T) -> Self {
         CurrentGame {
             id: id.into(),
             name: name.into(),
