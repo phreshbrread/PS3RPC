@@ -2,7 +2,7 @@ pub mod connection;
 pub mod error;
 use activity::StatusDisplayType;
 use clap::Parser;
-use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
+use discord_rich_presence::{DiscordIpc, activity};
 use error::*;
 use serde::{Deserialize, Serialize};
 use std::{fs, io, net::Ipv4Addr, path::PathBuf, str::FromStr, time::Duration};

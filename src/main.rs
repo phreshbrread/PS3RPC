@@ -1,8 +1,7 @@
-use activity::StatusDisplayType;
 use clap::Parser;
-use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
 use ps3rpc::{connection::*, error::*, *};
-use std::{error::Error, fs, net::Ipv4Addr, str::FromStr, thread, time::Duration};
+use std::{error::Error, fs, thread};
 use toolbox::*;
 
 /* TODO:
