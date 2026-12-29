@@ -12,10 +12,7 @@ pub struct CurrentGame {
 
 impl CurrentGame {
     // Function accepts any types that can be implicitly converted to a Box<str>
-    pub fn new<T>(id: T, name: T) -> Self
-    where
-        T: Into<Box<str>>,
-    {
+    pub fn new<T: Into<Box<str>>>(id: T, name: T) -> Self {
         CurrentGame {
             id: id.into(),
             name: name.into(),
@@ -61,14 +58,20 @@ impl Console {
             self.ip
         );
 
-        let _ = ureq::get(url).call()?;
+        // Reset connection status on fail
+        if let Err(err) = ureq::get(url).call() {
+            self.connected = false;
+            return Err(err);
+        }
 
         self.connected = true;
 
         return Ok(());
     }
 
-    pub fn query_game(&self) -> Result<Option<CurrentGame>, QueryError> {
+    pub fn query_game(&mut self) -> Result<Option<CurrentGame>, QueryError> {
+        self.connected = false;
+
         let url = format!("http://{}/cpursx.ps3", self.ip);
 
         let body_string: String = ureq::get(url).call()?.into_body().read_to_string()?;
@@ -78,12 +81,14 @@ impl Console {
         let captures = reg.captures(body_string.as_str());
 
         if let Some(captures) = captures {
+            self.connected = true;
             return Ok(Some(CurrentGame::new(
                 captures.get(1).ok_or(QueryError::Capture)?.as_str(), // ID
                 captures.get(2).ok_or(QueryError::Capture)?.as_str().trim(), // Game
             )));
         }
 
+        self.connected = true;
         Ok(None)
     }
 }
