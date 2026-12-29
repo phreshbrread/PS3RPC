@@ -86,7 +86,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                 discord_status_state = StatusState::Clear;
             }
             // Do nothing if status is already clear
-            Ok(None) => {}
+            Ok(None) => {
+                println!("Current game: None");
+            }
             Err(err) => {
                 // Create error message before passing to die()
                 // TODO: Try to handle errors gracefully
