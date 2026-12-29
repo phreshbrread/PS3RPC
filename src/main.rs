@@ -56,11 +56,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         // TODO: Consolidate connection attempts
         // Send connection message to PS3 if we haven't already
         if !console.is_connected() {
-            println!("Attempting to connect to PS3 ({})", console.ip);
+            println!("INFO: Attempting to connect to PS3 @ {} ", console.ip);
 
             if let Err(err) = console.connect() {
                 println!(
-                    "WARNING: Failed to connect to PS3 ({}): {}",
+                    "WARNING: Failed to connect to PS3 @ {}: {}",
                     console.ip, err
                 );
 
@@ -68,7 +68,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 thread::sleep(user_config.reconnect_delay);
                 continue;
             } else {
-                println!("Connected to PS3 ({})", console.ip);
+                println!("INFO: Connected to PS3 @ {}", console.ip);
             }
         }
 
@@ -97,9 +97,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                         String::from("ERROR: Failed to capture game ID or name with regex")
                     }
                     QueryError::Regex(err) => err.to_string(),
-                    //QueryError::Ureq(err) => err.to_string(),
-                    QueryError::Ureq(err) => {
-                        //println!("{err}");
+
+                    // Ureq errors will be handled on reconnection attempt
+                    QueryError::Ureq(_) => {
                         continue;
                     }
                 };
