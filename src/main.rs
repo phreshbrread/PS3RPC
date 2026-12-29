@@ -97,7 +97,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                         String::from("ERROR: Failed to capture game ID or name with regex")
                     }
                     QueryError::Regex(err) => err.to_string(),
-                    QueryError::Ureq(err) => err.to_string(),
+                    //QueryError::Ureq(err) => err.to_string(),
+                    QueryError::Ureq(err) => {
+                        //println!("{err}");
+                        continue;
+                    }
                 };
 
                 die(format!("ERROR: {msg}"));

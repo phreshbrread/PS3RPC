@@ -69,7 +69,9 @@ impl Console {
         return Ok(());
     }
 
-    pub fn query_game(&self) -> Result<Option<CurrentGame>, QueryError> {
+    pub fn query_game(&mut self) -> Result<Option<CurrentGame>, QueryError> {
+        self.connected = false;
+
         let url = format!("http://{}/cpursx.ps3", self.ip);
 
         let body_string: String = ureq::get(url).call()?.into_body().read_to_string()?;
@@ -79,12 +81,14 @@ impl Console {
         let captures = reg.captures(body_string.as_str());
 
         if let Some(captures) = captures {
+            self.connected = true;
             return Ok(Some(CurrentGame::new(
                 captures.get(1).ok_or(QueryError::Capture)?.as_str(), // ID
                 captures.get(2).ok_or(QueryError::Capture)?.as_str().trim(), // Game
             )));
         }
 
+        self.connected = true;
         Ok(None)
     }
 }
